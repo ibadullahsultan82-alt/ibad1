@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.admin == true
+          || request.auth.token.email == 'ibadullahsultan11@gmail.com'
+        );
+    }
+
+    // Public site settings, sections, legal pages, and ad global config
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /sections/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /sitePages/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Portfolio items: public can only read published & visible items
+    match /portfolio/{itemId} {
+      allow read: if isAdmin() || (resource.data.status == 'published' && resource.data.visible == true);
+      allow write: if isAdmin();
+    }
+
+    // Services, Experience, Pricing, Reviews, FAQ, Process
+    match /services/{docId} {
+      allow read: if isAdmin() || resource.data.visible == true;
+      allow write: if isAdmin();
+    }
+
+    match /experience/{docId} {
+      allow read: if isAdmin() || resource.data.visible == true;
+      allow write: if isAdmin();
+    }
+
+    match /pricing/{docId} {
+      allow read: if isAdmin() || (resource.data.visible == true && resource.data.active != false);
+      allow write: if isAdmin();
+    }
+
+    match /reviews/{docId} {
+      allow read: if isAdmin() || resource.data.visible == true;
+      allow write: if isAdmin();
+    }
+
+    match /faq/{docId} {
+      allow read: if isAdmin() || resource.data.visible == true;
+      allow write: if isAdmin();
+    }
+
+    match /process/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Advertisements: public can read active ads only
+    match /advertisements/{adId} {
+      allow read: if isAdmin() || resource.data.active == true;
+      allow write: if isAdmin();
+    }
+
+    // HTML Games: public can read enabled & published games only
+    match /games/{gameId} {
+      allow read: if isAdmin() || (resource.data.enabled == true && resource.data.published == true);
+      allow write: if isAdmin();
+    }
+
+    // Custom Content: public can read published & visible entries only
+    match /customContent/{entryId} {
+      allow read: if isAdmin() || (resource.data.status == 'published' && resource.data.visible == true);
+      allow write: if isAdmin();
+    }
+
+    // Admin-only configuration & security (PIN hash, lockouts, etc.)
+    match /adminConfig/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Analytics & admin activity logs
+    match /analytics/{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

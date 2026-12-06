@@ -1,0 +1,1 @@
+The default IBADACREAT logo is embedded in js/state.js (LOGO constant) as a fallback data URI so the site renders immediately with zero broken image requests even before a custom logo is uploaded to Firebase Storage.

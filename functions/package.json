@@ -1,0 +1,12 @@
+{
+  "name": "ibadacreat-functions",
+  "description": "Cloud Functions for IBADACREAT Admin PIN verification and security",
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.5.0",
+    "firebase-functions": "^5.1.0"
+  }
+}
